@@ -7,12 +7,12 @@ on:
   push:
     branches: [ "main", "dev", "feature/**" ]
     paths:
-      - "1lab/**"
+      - "lab1/**"
       - ".github/workflows/ci.yml"
   pull_request:
     branches: [ "main", "dev" ]
     paths:
-      - "1lab/**"
+      - "lab1/**"
       - ".github/workflows/ci.yml"
 
 jobs:
@@ -22,14 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - lab: 1lab
+          - lab: lab1
             sub:  rubik
-            path: 1lab/rubik
+            path: lab1/rubik
             test_binary: rubik_tests
             app_binary:  rubik_app
-          - lab: 1lab
+          - lab: lab1
             sub:  post
-            path: 1lab/post
+            path: lab1/post
             test_binary: post_tests
             app_binary:  post_app
     steps:

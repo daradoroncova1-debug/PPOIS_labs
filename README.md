@@ -7,13 +7,12 @@
 
 | Лаба | Тема | Путь | Статус |
 |---|---|---|---|
-| №1 — Кубик Рубика | ООП: класс для 3×3 кубика Рубика | `1lab/rubik/` | готово |
-| №1 — Машина Поста | Абстрактная вычислительная машина | `1lab/post/` | готово |
-
+| №1 — Кубик Рубика | ООП: класс для 3×3 кубика Рубика | `lab1/rubik/` | готово |
+| №1 — Машина Поста | Абстрактная вычислительная машина | `lab1/post/` | готово |
 
 ## Подпроект 1: Кубик Рубика
 
-**Путь:** `1lab/rubik/`
+**Путь:** `lab1/rubik/`
 
 **Описание:** класс `RubiksCube` для симуляции 3×3 кубика Рубика. Реализованы:
 - Хранение состояния 6 граней как 3×3 матриц цветов
@@ -25,7 +24,7 @@
 
 **Запуск приложения:**
 ```bash
-cd 1lab/rubik
+cd lab1/rubik
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ./build/rubik_app
@@ -35,7 +34,7 @@ cmake --build build
 
 ## Подпроект 2: Машина Поста
 
-**Путь:** `1lab/post/`
+**Путь:** `lab1/post/`
 
 **Описание:** симулятор абстрактной вычислительной машины Поста. Реализованы:
 - Бесконечная лента (расширяется динамически через `std::vector<bool>`)
@@ -47,7 +46,7 @@ cmake --build build
 
 **Запуск приложения:**
 ```bash
-cd 1lab/post
+cd lab1/post
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ./build/post_app
@@ -63,12 +62,12 @@ cmake --build build
 
 Если хочешь собрать обе подпроекта одной командой:
 ```bash
-cd 1lab
+cd lab1
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ```
 
-Бинарники появятся в `1lab/build/rubik/` и `1lab/build/post/`.
+Бинарники появятся в `lab1/build/rubik/` и `lab1/build/post/`.
 
 ## Запуск тестов
 
@@ -76,7 +75,7 @@ cmake --build build
 
 ### Кубик Рубика
 ```bash
-cd 1lab/rubik
+cd lab1/rubik
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ./build/rubik_tests
@@ -89,7 +88,7 @@ All tests passed (XX assertions in 16 test cases)
 
 ### Машина Поста
 ```bash
-cd 1lab/post
+cd lab1/post
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/
 ./build/post_tests
@@ -117,7 +116,7 @@ All tests passed (XX assertions in 37 test cases)
 
 **Команда для отчёта:**
 ```bash
-cd 1lab/rubik   # или cd 1lab/post
+cd lab1/rubik   # или cd lab1/post
 gcovr -r . \
       --fail-under-line 90 \
       --exclude tests/ \
@@ -130,18 +129,18 @@ CI требует покрытие **≥ 90%** по строкам. Команд
 
 ## Генерация документации Doxygen
 
-В каждом подпроекте есть `Doxyfile`, сконфигурированный так, чтобы вывод падал в `docs/1lab/<sub>/html/`.
+В каждом подпроекте есть `Doxyfile`, сконфигурированный так, чтобы вывод падал в `docs/lab1/<sub>/html/`.
 
 ```bash
-cd 1lab/rubik   # или cd 1lab/post
+cd lab1/rubik   # или cd lab1/post
 doxygen Doxyfile
 ```
 
-Документация появится в `docs/1lab/rubik/html/index.html` (или `docs/1lab/post/html/index.html`).
+Документация появится в `docs/lab1/rubik/html/index.html` (или `docs/lab1/post/html/index.html`).
 
 Открой в браузере:
 ```bash
-xdg-open ../../docs/1lab/rubik/html/index.html
+xdg-open ../../docs/lab1/rubik/html/index.html
 ```
 
 ## CI/CD Pipeline
@@ -149,7 +148,7 @@ xdg-open ../../docs/1lab/rubik/html/index.html
 **Файл:** `.github/workflows/ci.yml`
 
 **Когда запускается:**
-- На push в ветки `main`, `dev`, `feature/**` (если изменены файлы в `1lab/**` или сам `ci.yml`)
+- На push в ветки `main`, `dev`, `feature/**` (если изменены файлы в `lab1/**` или сам `ci.yml`)
 - На pull request в `main` или `dev`
 
 **Что делает** (для каждого подпроекта параллельно через matrix):
@@ -159,7 +158,7 @@ xdg-open ../../docs/1lab/rubik/html/index.html
 4. `Run tests` — `./build/<sub>_tests`
 5. `Coverage` — `gcovr --fail-under-line 90`
 6. `Static analysis` — `cppcheck --enable=warning,style --error-exitcode=1`
-7. `Doxygen` — генерирует документацию в `docs/1lab/<sub>/html/`
+7. `Doxygen` — генерирует документацию в `docs/lab1/<sub>/html/`
 8. `Upload docs` — загружает HTML как GitHub Actions artifact
 9. `Package Application` — собирает Release-версию и упаковывает в `.tar.gz`
 10. `Upload Release Asset` — публикует как GitHub Release с тегом `latest-build`
@@ -169,6 +168,6 @@ xdg-open ../../docs/1lab/rubik/html/index.html
 **Посмотреть прогоны:** вкладка **Actions** в репозитории на GitHub.
 
 **Скачать артефакты:**
-- Doxygen HTML — `1lab-rubik-docs` или `1lab-post-docs` в списке артефактов
+- Doxygen HTML — `lab1-rubik-docs` или `lab1-post-docs` в списке артефактов
 - Release binaries — раздел **Releases**
 
