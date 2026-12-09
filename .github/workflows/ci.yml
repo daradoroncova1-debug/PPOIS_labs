@@ -1,4 +1,4 @@
-name: Lab 1 CI/CD
+name: Lab 1 + Lab 2 CI/CD
 
 permissions:
   contents: write
@@ -8,11 +8,13 @@ on:
     branches: [ "main", "dev", "feature/**" ]
     paths:
       - "lab1/**"
+      - "lab2/**"
       - ".github/workflows/ci.yml"
   pull_request:
     branches: [ "main", "dev" ]
     paths:
       - "lab1/**"
+      - "lab2/**"
       - ".github/workflows/ci.yml"
 
 jobs:
@@ -27,32 +29,54 @@ jobs:
             path: lab1/rubik
             test_binary: rubik_tests
             app_binary:  rubik_app
+            cmake_args:  ''
           - lab: lab1
             sub:  post
             path: lab1/post
             test_binary: post_tests
             app_binary:  post_app
+            cmake_args:  ''
+          - lab: lab2
+            sub:  post
+            path: lab2
+            test_binary: postal_tests
+            app_binary:  postal_demo
+            cmake_args:  '-DBUILD_TESTING=ON -DCODE_COVERAGE=ON'
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake g++ gcovr cppcheck catch2 doxygen
+
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug ${{ matrix.cmake_args }}
         working-directory: ${{ matrix.path }}
+
       - name: Build
         run: cmake --build build
         working-directory: ${{ matrix.path }}
+
       - name: Run tests
         run: ./build/${{ matrix.test_binary }}
         working-directory: ${{ matrix.path }}
+
       - name: Coverage
-        run: gcovr -r . --fail-under-line 90 --exclude tests/ --exclude '.*main\.cpp' --object-directory build
+        run: |
+          gcovr -r . \
+            --fail-under-line 90 \
+            --exclude tests/ \
+            --exclude '.*main\.cpp' \
+            --exclude '.*catch_amalgamated.*' \
+            --object-directory build
         working-directory: ${{ matrix.path }}
+
       - name: Static analysis
         run: cppcheck --enable=warning,style --error-exitcode=1 src/
         working-directory: ${{ matrix.path }}
+
       - name: Doxygen
         # doxygen создаёт только один недостающий уровень каталога,
         # а docs/ на чистом клоне отсутствует (вывод игнорируется git),
@@ -61,36 +85,39 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/docs/${{ matrix.lab }}/${{ matrix.sub }}"
           doxygen Doxyfile
         working-directory: ${{ matrix.path }}
+
       - name: Upload docs
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.lab }}-${{ matrix.sub }}-docs
           # Doxyfile пишет вывод в docs/<lab>/<sub>/html (путь от корня репозитория)
           path: docs/${{ matrix.lab }}/${{ matrix.sub }}/html/
+
       - name: Package Application
-        working-directory: ${{ matrix.path }}   # <--- ДОБАВЛЕНА ЭТА СТРОКА
+        working-directory: ${{ matrix.path }}
         run: |
           mkdir -p release_artifacts
-          
+
           BIN_PATH=$(find build -type f -name "${{ matrix.app_binary }}" -executable | head -n 1)
-          
+
           if [ -z "$BIN_PATH" ]; then
             echo "ОШИБКА: Не удалось найти бинарник ${{ matrix.app_binary }} в папке build/"
             exit 1
           fi
-          
+
           echo "Найден бинарник по пути: $BIN_PATH"
           cp "$BIN_PATH" release_artifacts/
-          
+
           ldd "$BIN_PATH" | grep "=> /" | awk '{print $3}' | xargs -I '{}' cp -v '{}' release_artifacts/ || true
-          
+
           if [[ "${{ github.ref }}" == refs/tags/* ]]; then
             VERSION=${{ github.ref_name }}
           else
             VERSION=${{ github.sha }}
           fi
-          
+
           tar -czvf ${{ matrix.sub }}_app-${VERSION}.tar.gz -C release_artifacts .
+
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2
         with:
