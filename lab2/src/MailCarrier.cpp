@@ -4,24 +4,34 @@
 
 namespace postal {
 
-void MailCarrier::load(const std::vector<MailItem*>& items) {
-    if (!assignedVehicle_) throw PostalException("no vehicle"); for (auto it : items) assignedVehicle_->load(it);
+void MailCarrier::load(const std::vector<MailItem *> &items) {
+  if (!assignedVehicle_)
+    throw PostalException("no vehicle");
+  for (auto it : items)
+    assignedVehicle_->load(it);
 }
 
-void MailCarrier::driveRoute(Route* route) {
-    if (route == nullptr) throw PostalException("null route"); currentRoute_ = route; route->calculateDistance(); hoursWorked_ += route->getEstimatedTime() / 3600;
+void MailCarrier::driveRoute(Route *route) {
+  if (route == nullptr)
+    throw PostalException("null route");
+  currentRoute_ = route;
+  route->calculateDistance();
+  hoursWorked_ += route->getEstimatedTime() / 3600;
 }
 
 void MailCarrier::unload() {
-    if (!assignedVehicle_) return; /* unload all */
+  if (!assignedVehicle_)
+    return; /* unload all */
 }
 
-void MailCarrier::reportDelay(const std::string& reason) {
-    if (currentRoute_) currentRoute_->addStop(*reinterpret_cast<Address*>(0)); (void)reason; /* placeholder */
+void MailCarrier::reportDelay(const std::string &reason) {
+  if (currentRoute_) {
+    Address dummyAddress;
+    currentRoute_->addStop(dummyAddress);
+  }
+  (void)reason; /* placeholder */
 }
 
-void MailCarrier::rest() {
-    hoursWorked_ = 0;
-}
+void MailCarrier::rest() { hoursWorked_ = 0; }
 
 } // namespace postal
