@@ -1,4 +1,4 @@
-name: Lab 1 + Lab 2 CI/CD
+name: Lab 1 + Lab 2 + Lab3 CI/CD
 
 permissions:
   contents: write
