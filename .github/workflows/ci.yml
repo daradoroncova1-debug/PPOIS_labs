@@ -9,12 +9,14 @@ on:
     paths:
       - "lab1/**"
       - "lab2/**"
+      - "lab3/**"
       - ".github/workflows/ci.yml"
   pull_request:
     branches: [ "main", "dev" ]
     paths:
       - "lab1/**"
       - "lab2/**"
+      - "lab3/**"
       - ".github/workflows/ci.yml"
 
 jobs:
@@ -44,6 +46,13 @@ jobs:
             src_dir: src 
             test_binary: postal_tests
             app_binary: postal_demo
+            cmake_args: '-DBUILD_TESTING=ON -DCODE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
+          - lab: lab3
+            sub: shop
+            path: lab3
+            src_dir: src 
+            test_binary: ecommerce_tests
+            app_binary: ecommerce_demo
             cmake_args: '-DBUILD_TESTING=ON -DCODE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
 
     steps:
@@ -81,7 +90,7 @@ jobs:
         working-directory: ${{ matrix.path }}
 
       - name: Static analysis (clang-tidy)
-        if: matrix.lab == 'lab2'
+        if: matrix.lab == 'lab2'|| matrix.lab == 'lab3'
         run: |
           find ${{ matrix.src_dir }} -name '*.cpp' | xargs clang-tidy -p build
         working-directory: ${{ matrix.path }}
