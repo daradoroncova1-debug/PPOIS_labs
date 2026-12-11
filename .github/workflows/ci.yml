@@ -68,7 +68,7 @@ jobs:
           # Doxyfile пишет вывод в docs/<lab>/<sub>/html (путь от корня репозитория)
           path: docs/${{ matrix.lab }}/${{ matrix.sub }}/html/
       - name: Package Application
-        working-directory: ${{ matrix.path }}   # <--- ДОБАВЛЕНА ЭТА СТРОКА
+        working-directory: ${{ matrix.path }}
         run: |
           mkdir -p release_artifacts
           
@@ -99,15 +99,15 @@ jobs:
           tag_name: "latest-build"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    deploy-pages:
-      needs: build-test-analyze
-      runs-on: ubuntu-latest
-      environment:
-        name: github-pages
-        url: ${{ steps.deployment.outputs.page_url }}
-      if: github.event_name == 'push'
 
-      steps:
+  deploy-pages:
+    needs: build-test-analyze
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    if: github.event_name == 'push'
+    steps:
       - uses: actions/checkout@v4
 
       - name: Download all docs artifacts
@@ -171,4 +171,4 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4       
+        uses: actions/deploy-pages@v4
