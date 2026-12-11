@@ -6,11 +6,7 @@ permissions:
 on:
   push:
     branches: [ "main", "dev", "feature/**" ]
-    paths:
-      - "lab1/**"
-      - "lab2/**"
-      - "lab3/**"
-      - ".github/workflows/ci.yml"
+
   pull_request:
     branches: [ "main", "dev" ]
     paths:
@@ -140,3 +136,80 @@ jobs:
           tag_name: "latest-${{ matrix.lab }}-${{ matrix.sub }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-pages:
+    needs: build-test-analyze
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all docs artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-docs"
+          merge-multiple: false
+          path: artifacts
+
+      - name: Assemble site + dynamic index.html
+        run: |
+          mkdir -p site
+          for dir in artifacts/*-docs; do
+            [ -d "$dir" ] || continue
+            name=$(basename "$dir" -docs)         
+            lab="${name%%-*}"                     
+            sub="${name#*-}"                      
+            mkdir -p "site/$lab/$sub"
+            cp -r "$dir"/* "site/$lab/$sub/"
+          done
+
+          {
+            echo '<!DOCTYPE html>'
+            echo '<html lang="ru">'
+            echo '<head>'
+            echo '  <meta charset="UTF-8">'
+            echo '  <title>PPOIS — документация</title>'
+            echo '  <style>'
+            echo '    body { font-family: -apple-system, Segoe UI, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #24292f; }'
+            echo '    h1 { border-bottom: 2px solid #ddd; padding-bottom: .3em; }'
+            echo '    h2 { margin-top: 1.5em; color: #57606a; }'
+            echo '    ul { list-style: none; padding: 0; }'
+            echo '    li { margin: .6em 0; padding: .8em 1.2em; background: #f6f8fa; border-radius: 6px; }'
+            echo '    li a { text-decoration: none; color: #0969da; font-weight: 600; }'
+            echo '    li a:hover { text-decoration: underline; }'
+            echo '    code { background: #eff1f3; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }'
+            echo '  </style>'
+            echo '</head>'
+            echo '<body>'
+            echo '  <h1>PPOIS — документация</h1>'
+
+            for lab in lab1 lab2; do
+              [ -d "site/$lab" ] || continue
+              echo "  <h2>$lab</h2>"
+              echo "  <ul>"
+              for sub_path in $(find "site/$lab" -maxdepth 1 -mindepth 1 -type d | sort); do
+                sub=$(basename "$sub_path")
+                echo "    <li><a href=\"$lab/$sub/index.html\">$sub</a></li>"
+              done
+              echo "  </ul>"
+            done
+
+            echo '</body>'
+            echo '</html>'
+          } > site/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
