@@ -181,7 +181,7 @@ jobs:
             echo '<body>'
             echo '  <h1>PPOIS — документация</h1>'
 
-            for lab in lab1, lab2; do
+            for lab in lab1 lab2; do
               [ -d "site/$lab" ] || continue
               echo "  <h2>$lab</h2>"
               echo "  <ul>"
