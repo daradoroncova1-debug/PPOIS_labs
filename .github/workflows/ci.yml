@@ -159,10 +159,13 @@ jobs:
           enable-cache: true
 
       - name: Set up Python & dependencies
-        run: uv sync --frozen
+        run: uv sync --extra dev
 
       - name: Static analysis (Ruff)
         run: uv run ruff check .
+
+      - name: Run tests & Coverage (>90%)
+        run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=90
 
       - name: Run tests & Coverage (>90%)
         run: |

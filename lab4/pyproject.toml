@@ -32,7 +32,6 @@ ignore = [
     "RUF013",
 ]
 
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
@@ -40,6 +39,7 @@ testpaths = ["tests"]
 source = [
     "sorting",
     "graph",
+    "exceptions",
 ]
 
 omit = [
