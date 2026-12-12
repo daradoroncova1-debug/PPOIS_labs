@@ -9,6 +9,7 @@
 | 1 | C++ | Rubik, Post | rubik, post |
 | 2 | C++ | Postal Service| post |
 | 3 | C++ | E-Commerce Store (Интернет-магазин) | store |
+| 4 | Python | Ориентированный граф (матрица смежности), Cocktail sort. Strand sort. | sort |
 ## Требования
 
 - Компилятор с поддержкой C++17 (GCC 9+, Clang 10+, MSVC 2019+)
@@ -32,6 +33,7 @@
 - `post_app` — Лаба 1 (Post)
 - `postal_demo` — Лаба 2 (Почтовая служба)
 - `ecommerce_demo` — Лаба 3 (Интернет-магазин)
+- `graph_sort_app` — Лаба 4 (Сортировки и граф)
 
 ## CI/CD
 
