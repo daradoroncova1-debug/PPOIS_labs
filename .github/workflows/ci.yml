@@ -1,4 +1,4 @@
-name: Lab 1 + Lab 2 + Lab3 CI/CD
+name: Lab 1 + Lab 2 + Lab 3 + Lab 4 CI/CD
 
 permissions:
   contents: write
@@ -13,6 +13,7 @@ on:
       - "lab1/**"
       - "lab2/**"
       - "lab3/**"
+      - "lab4/**"
       - ".github/workflows/ci.yml"
 
 jobs:
@@ -39,14 +40,14 @@ jobs:
           - lab: lab2
             sub: mail
             path: lab2
-            src_dir: src 
+            src_dir: src
             test_binary: postal_tests
             app_binary: postal_demo
             cmake_args: '-DBUILD_TESTING=ON -DCODE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
           - lab: lab3
             sub: shop
             path: lab3
-            src_dir: src 
+            src_dir: src
             test_binary: ecommerce_tests
             app_binary: ecommerce_demo
             cmake_args: '-DBUILD_TESTING=ON -DCODE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
@@ -86,7 +87,7 @@ jobs:
         working-directory: ${{ matrix.path }}
 
       - name: Static analysis (clang-tidy)
-        if: matrix.lab == 'lab2'|| matrix.lab == 'lab3'
+        if: matrix.lab == 'lab2' || matrix.lab == 'lab3'
         run: |
           find ${{ matrix.src_dir }} -name '*.cpp' | xargs clang-tidy -p build
         working-directory: ${{ matrix.path }}
@@ -137,8 +138,80 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  build-test-analyze-lab4:
+    name: Lab 4 (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab4
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Doxygen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y doxygen graphviz
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Set up Python & dependencies
+        run: uv sync --extra dev
+
+      - name: Static analysis (Ruff)
+        run: uv run ruff check .
+
+      - name: Run tests & Coverage (>90%)
+        run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=90
+
+      - name: Run tests & Coverage (>90%)
+        run: |
+          uv run pytest \
+            --cov=graph \
+            --cov=sorting \
+            --cov=exceptions \
+            --cov-report=term-missing \
+            --cov-fail-under=90
+
+      - name: Doxygen
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/docs/lab4/graph_sort"
+          doxygen Doxyfile
+
+      - name: Upload docs
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-graph_sort-docs
+          path: docs/lab4/graph_sort/html/
+
+      - name: Package Application
+        run: |
+          mkdir -p release_artifacts
+          cp -r main.py pyproject.toml uv.lock exceptions graph sorting release_artifacts/
+          [ -f README.md ] && cp README.md release_artifacts/ || true
+
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            VERSION=${{ github.ref_name }}
+          else
+            VERSION=${{ github.sha }}
+          fi
+
+          tar -czvf graph_sort_app-${VERSION}.tar.gz -C release_artifacts .
+
+      - name: Upload Release Asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "lab4/*.tar.gz"
+          generate_release_notes: true
+          tag_name: "latest-lab4-graph_sort"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   deploy-pages:
-    needs: build-test-analyze
+    needs: [build-test-analyze, build-test-analyze-lab4]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -163,9 +236,9 @@ jobs:
           mkdir -p site
           for dir in artifacts/*-docs; do
             [ -d "$dir" ] || continue
-            name=$(basename "$dir" -docs)         
-            lab="${name%%-*}"                     
-            sub="${name#*-}"                      
+            name=$(basename "$dir" -docs)
+            lab="${name%%-*}"
+            sub="${name#*-}"
             mkdir -p "site/$lab/$sub"
             cp -r "$dir"/* "site/$lab/$sub/"
           done
@@ -190,7 +263,7 @@ jobs:
             echo '<body>'
             echo '  <h1>PPOIS — документация</h1>'
 
-            for lab in lab1 lab2 lab3; do
+            for lab in lab1 lab2 lab3 lab4; do
               [ -d "site/$lab" ] || continue
               echo "  <h2>$lab</h2>"
               echo "  <ul>"
