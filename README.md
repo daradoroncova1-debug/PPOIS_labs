@@ -8,6 +8,7 @@
 |---|---|---|---|
 | 1 | C++ | Rubik, Post | rubik, post |
 | 2 | C++ | Postal Service| post |
+| 3 | C++ | E-Commerce Store (Интернет-магазин) | store |
 ## Требования
 
 - Компилятор с поддержкой C++17 (GCC 9+, Clang 10+, MSVC 2019+)
@@ -30,6 +31,7 @@
 - `rubik_app` — Лаба 1 (Кубик Рубика)
 - `post_app` — Лаба 1 (Post)
 - `postal_demo` — Лаба 2 (Почтовая служба)
+- `ecommerce_demo` — Лаба 3 (Интернет-магазин)
 
 ## CI/CD
 
