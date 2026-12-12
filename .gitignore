@@ -46,12 +46,6 @@ Makefile
 CTestTestfile.cmake
 deps/
 
-
-lab2/
-lab3/
-lab4/
-
-
 *.log
 *.tmp
 *.bak
