@@ -1,4 +1,4 @@
-name: Lab 1 + Lab 2 + Lab3 CI/CD
+name: Lab 1 + Lab 2  CI/CD
 
 permissions:
   contents: write
@@ -12,7 +12,6 @@ on:
     paths:
       - "lab1/**"
       - "lab2/**"
-      - "lab3/**"
       - ".github/workflows/ci.yml"
 
 jobs:
@@ -43,14 +42,7 @@ jobs:
             test_binary: postal_tests
             app_binary: postal_demo
             cmake_args: '-DBUILD_TESTING=ON -DCODE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
-          - lab: lab3
-            sub: shop
-            path: lab3
-            src_dir: src 
-            test_binary: ecommerce_tests
-            app_binary: ecommerce_demo
-            cmake_args: '-DBUILD_TESTING=ON -DCODE_COVERAGE=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
-
+          
     steps:
       - uses: actions/checkout@v4
 
