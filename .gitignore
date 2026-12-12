@@ -51,3 +51,9 @@ deps/
 *.bak
 core
 core.*
+
+.venv
+.ruff_cache
+.pytest_cache
+.coverage
+__pycache__/

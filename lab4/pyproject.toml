@@ -1,0 +1,50 @@
+[project]
+name = "lab_4_friend"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+    "ruff==0.16.7",
+    "pyinstaller==6.22.3",
+    "pdoc==15.0.4",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+ignore = [
+    "DTZ011",
+    "DTZ005",
+    "DTZ007",
+    "DTZ001",
+    "N999",
+    "RUF012",
+    "BLE001",
+    "RUF013",
+]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = [
+    "sorting",
+    "graph",
+]
+
+omit = [
+    "main.py",
+    "tests/*",
+    "tests/**",
+    "*/__init__.py",
+]
